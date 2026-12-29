@@ -1,0 +1,60 @@
+diff --git a/src/captions.ts b/src/captions.ts
+index 8bbf662..c8e712a 100644
+--- a/src/captions.ts
++++ b/src/captions.ts
+@@ -1,6 +1,16 @@
+ import { execFile } from "node:child_process";
+ import { createHash } from "node:crypto";
+-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
++import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync as fsRename, copyFileSync as fsCopy, unlinkSync as fsUnlink, rmSync, statSync, writeFileSync } from "node:fs";
++// A plain rename fails across drives on Windows (EXDEV: downloads land on C:, output may be on D:), so copy then delete.
++const renameSync = (from: string, to: string): void => {
++  try {
++    fsRename(from, to);
++  } catch (e) {
++    if ((e as NodeJS.ErrnoException).code !== "EXDEV") throw e;
++    fsCopy(from, to);
++    fsUnlink(from);
++  }
++};
+ import { cpus, homedir, tmpdir } from "node:os";
+ import { basename, extname, join } from "node:path";
+ import { promisify } from "node:util";
+diff --git a/src/flow.ts b/src/flow.ts
+index 1a8d4ac..d26b1e4 100644
+--- a/src/flow.ts
++++ b/src/flow.ts
+@@ -1,4 +1,14 @@
+-import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
++import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, renameSync as fsRename, copyFileSync as fsCopy, unlinkSync as fsUnlink, statSync, writeFileSync } from "node:fs";
++// A plain rename fails across drives on Windows (EXDEV: downloads land on C:, output may be on D:), so copy then delete.
++const renameSync = (from: string, to: string): void => {
++  try {
++    fsRename(from, to);
++  } catch (e) {
++    if ((e as NodeJS.ErrnoException).code !== "EXDEV") throw e;
++    fsCopy(from, to);
++    fsUnlink(from);
++  }
++};
+ import { homedir, tmpdir } from "node:os";
+ import { basename, extname, join } from "node:path";
+ import type { Locator, Page } from "playwright-core";
+@@ -775,7 +785,7 @@ export async function runGeneration(job: Job): Promise<string[]> {
+   const s = job.params;
+ 
+   await ensureProjectGrid(page);
+-  const agent = page.getByRole("button", { name: "Agent", exact: true });
++  const agent = page.getByRole("button", { name: /^(Flow )?Agent$/ });
+   if ((await agent.getAttribute("aria-pressed")) === "true") await agent.click();
+   const clear = page.getByRole("button", { name: "Clear prompt" });
+   if (await clear.isVisible().catch(() => false)) await clear.click();
+@@ -1309,7 +1319,7 @@ export async function runEdit(job: Job): Promise<string[]> {
+ // mode on then breaks the NEXT job, which expects the plain composer - a free character build failed that way. So this
+ // confirms the toggle actually landed rather than assuming the click worked.
+ async function setAgentMode(page: Page, on: boolean): Promise<void> {
+-  const agent = page.getByRole("button", { name: "Agent", exact: true });
++  const agent = page.getByRole("button", { name: /^(Flow )?Agent$/ });
+   // Playwright says why a click did not land ("<div ...> intercepts pointer events", "element is not visible"); keep
+   // that, so a failure names what was in the way instead of guessing.
+   let why = "";

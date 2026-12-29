@@ -1,0 +1,9 @@
+pillow
+numpy
+opencv-python
+scipy
+faster-whisper
+librosa
+resemblyzer
+setuptools<81
+yt-dlp

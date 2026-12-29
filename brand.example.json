@@ -1,0 +1,11 @@
+{
+  "handle": "@aipaglu_sarat",
+  "owner_name": "Sarat",
+  "promise": "Hype nahi, proof milega: simple AI tests and AI news in Hinglish",
+  "language": "about 70% simple English, 30% Hindi in Roman letters",
+  "elevenlabs_voice_id": "ASK THE OWNER",
+  "face_photo": "path/to/owner-face.jpg",
+  "approved_voice_takes": ["path/to/approved-take.wav"],
+  "drive_folder": "ASK THE OWNER",
+  "work_folder": "path/to/Instagram"
+}
